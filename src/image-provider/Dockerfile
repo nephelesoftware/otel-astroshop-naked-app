@@ -8,7 +8,7 @@ USER 101
 COPY src/image-provider/static/ /static/
 COPY src/image-provider/nginx.conf.template /nginx.conf.template
 
-EXPOSE ${IMAGE_PROVIDER_PORT}
+EXPOSE 8081
 
 STOPSIGNAL SIGQUIT
 

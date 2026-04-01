@@ -26,5 +26,5 @@ COPY ./src/product-reviews/database.py database.py
 COPY ./src/product-reviews/metrics.py metrics.py
 
 
-EXPOSE ${PRODUCT_REVIEWS_PORT}
+EXPOSE 3551
 ENTRYPOINT [ "/venv/bin/python", "product_reviews_server.py" ]

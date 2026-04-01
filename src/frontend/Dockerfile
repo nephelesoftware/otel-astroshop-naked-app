@@ -52,6 +52,6 @@ COPY --from=deps /app/node_modules/ node_modules/
 
 COPY ./src/frontend/public/ public/
 
-EXPOSE ${FRONTEND_PORT}
+EXPOSE 8080
 
 CMD ["server.js"]

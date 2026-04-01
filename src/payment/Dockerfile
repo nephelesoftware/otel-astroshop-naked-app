@@ -25,6 +25,6 @@ COPY ./src/payment/charge.js charge.js
 COPY ./src/payment/index.js index.js
 COPY ./src/payment/logger.js logger.js
 
-EXPOSE ${PAYMENT_PORT}
+EXPOSE 50051
 
 CMD ["index.js"]

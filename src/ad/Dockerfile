@@ -28,5 +28,5 @@ WORKDIR /usr/src/app/
 
 COPY --from=builder /usr/src/app/ ./
 
-EXPOSE ${AD_PORT}
+EXPOSE 9555
 ENTRYPOINT [ "./build/install/opentelemetry-demo-ad/bin/Ad" ]

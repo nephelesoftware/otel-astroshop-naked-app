@@ -34,6 +34,6 @@ COPY ./src/quote/app/ app/
 COPY ./src/quote/public/ public/
 COPY ./src/quote/src/ src/
 
-EXPOSE ${QUOTE_PORT}
+EXPOSE 8090
 
 CMD ["php", "public/index.php"]

@@ -40,6 +40,6 @@ WORKDIR /app
 
 COPY --from=builder /app/target/release/shipping shipping
 
-EXPOSE ${SHIPPING_PORT}
+EXPOSE 50050
 
 CMD ["./shipping"]

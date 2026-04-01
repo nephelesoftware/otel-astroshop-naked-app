@@ -14,6 +14,6 @@ WORKDIR /home/envoy
 
 COPY ./src/frontend-proxy/envoy.tmpl.yaml envoy.tmpl.yaml
 
-EXPOSE ${ENVOY_PORT}
-EXPOSE ${ENVOY_ADMIN_PORT}
+EXPOSE 8080
+EXPOSE 10000
 ENTRYPOINT ["/bin/sh", "-c", "envsubst < envoy.tmpl.yaml > envoy.yaml && envoy -c envoy.yaml;"]

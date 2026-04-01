@@ -24,5 +24,5 @@ COPY ./src/email/Gemfile Gemfile
 COPY ./src/email/Gemfile.lock Gemfile.lock
 COPY ./src/email/email_server.rb email_server.rb
 
-EXPOSE ${EMAIL_PORT}
+EXPOSE 6060
 ENTRYPOINT ["bundle", "exec", "ruby", "email_server.rb"]

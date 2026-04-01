@@ -42,6 +42,6 @@ FROM base AS release
 
 COPY --from=builder /usr/local /usr/local
 
-EXPOSE ${CURRENCY_PORT}
+EXPOSE 7001
 
 ENTRYPOINT ["sh", "-c", "./usr/local/bin/currency ${CURRENCY_PORT}"]
