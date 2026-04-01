@@ -1,0 +1,6 @@
+apiVersion: v2
+name: naked-otel-demo
+description: OpenTelemetry Astronomy Shop with all telemetry stripped
+version: 1.0.0
+appVersion: "2.2.0"
+type: application
