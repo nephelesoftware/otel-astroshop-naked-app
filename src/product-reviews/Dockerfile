@@ -12,7 +12,6 @@ COPY ./src/product-reviews/requirements.txt requirements.txt
 RUN python -m venv venv && \
     venv/bin/pip install --no-cache-dir -r requirements.txt
 
-RUN venv/bin/opentelemetry-bootstrap -a install
 
 FROM docker.io/library/python:3.12-alpine3.22
 
@@ -28,4 +27,4 @@ COPY ./src/product-reviews/metrics.py metrics.py
 
 
 EXPOSE ${PRODUCT_REVIEWS_PORT}
-ENTRYPOINT [ "/venv/bin/opentelemetry-instrument", "/venv/bin/python", "product_reviews_server.py" ]
+ENTRYPOINT [ "/venv/bin/python", "product_reviews_server.py" ]
