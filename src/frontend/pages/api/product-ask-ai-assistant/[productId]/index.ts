@@ -25,4 +25,4 @@ const handler = async ({ method, body, query }: NextApiRequest, res: NextApiResp
     }
 };
 
-export default InstrumentationMiddleware(handler);
+export default handler;
