@@ -290,7 +290,7 @@ def check_feature_flag(flag_name: str):
     return client.get_boolean_value(flag_name, False)
 
 if __name__ == "__main__":
-    service_name = must_map_env('OTEL_SERVICE_NAME')
+    service_name = os.environ.get('SERVICE_NAME', 'product-reviews')
 
     api.set_provider(FlagdProvider(host=os.environ.get('FLAGD_HOST', 'flagd'), port=os.environ.get('FLAGD_PORT', 8013)))
 

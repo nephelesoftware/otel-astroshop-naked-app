@@ -12,7 +12,7 @@ plugins {
     id("com.github.johnrengelman.shadow") version "8.1.1"
 }
 
-group = "io.opentelemetry"
+group = "io.frauddetection"
 version = "1.0"
 
 
