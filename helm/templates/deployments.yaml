@@ -890,6 +890,8 @@ spec:
               value: "8013"
             - name: GOMEMLIMIT
               value: 16MiB
+            - name: DB_CONNECTION_STRING
+              value: "postgres://otelu:otelp@postgresql:5432/otel?sslmode=disable"
           resources:
             limits:
               memory: 20Mi

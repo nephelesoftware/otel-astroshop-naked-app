@@ -1,72 +1,75 @@
 namespace: otel-demo
 
-imageRegistry: ghcr.io/open-telemetry/demo
-imageTag: "2.1.3"
-
 images:
   accounting:
-    repository: ghcr.io/open-telemetry/demo
-    tag: "2.1.3-accounting"
+    repository: localhost/naked-otel-demo/accounting
+    tag: latest
   ad:
-    repository: ghcr.io/open-telemetry/demo
-    tag: "2.1.3-ad"
+    repository: localhost/naked-otel-demo/ad
+    tag: latest
   cart:
-    repository: ghcr.io/open-telemetry/demo
-    tag: "2.1.3-cart"
+    repository: localhost/naked-otel-demo/cart
+    tag: latest
   checkout:
-    repository: ghcr.io/open-telemetry/demo
-    tag: "2.1.3-checkout"
+    repository: localhost/naked-otel-demo/checkout
+    tag: latest
   currency:
-    repository: ghcr.io/open-telemetry/demo
-    tag: "2.1.3-currency"
+    repository: localhost/naked-otel-demo/currency
+    tag: latest
   email:
-    repository: ghcr.io/open-telemetry/demo
-    tag: "2.1.3-email"
+    repository: localhost/naked-otel-demo/email
+    tag: latest
   flagd:
     repository: ghcr.io/open-feature/flagd
     tag: "v0.12.8"
   flagdUi:
-    repository: ghcr.io/open-telemetry/demo
-    tag: "2.1.3-flagd-ui"
+    repository: localhost/naked-otel-demo/flagd-ui
+    tag: latest
   fraudDetection:
-    repository: ghcr.io/open-telemetry/demo
-    tag: "2.1.3-fraud-detection"
+    repository: localhost/naked-otel-demo/fraud-detection
+    tag: latest
   frontend:
-    repository: ghcr.io/open-telemetry/demo
-    tag: "2.1.3-frontend"
+    repository: localhost/naked-otel-demo/frontend
+    tag: latest
   frontendProxy:
-    repository: ghcr.io/open-telemetry/demo
-    tag: "2.1.3-frontend-proxy"
+    repository: localhost/naked-otel-demo/frontend-proxy
+    tag: latest
   imageProvider:
-    repository: ghcr.io/open-telemetry/demo
-    tag: "2.1.3-image-provider"
+    repository: localhost/naked-otel-demo/image-provider
+    tag: latest
   kafka:
-    repository: ghcr.io/open-telemetry/demo
-    tag: "2.1.3-kafka"
+    repository: localhost/naked-otel-demo/kafka
+    tag: latest
   loadGenerator:
-    repository: ghcr.io/open-telemetry/demo
-    tag: "2.1.3-load-generator"
+    repository: localhost/naked-otel-demo/load-generator
+    tag: latest
+  llm:
+    repository: localhost/naked-otel-demo/llm
+    tag: latest
   payment:
-    repository: ghcr.io/open-telemetry/demo
-    tag: "2.1.3-payment"
+    repository: localhost/naked-otel-demo/payment
+    tag: latest
   postgresql:
-    repository: ghcr.io/open-telemetry/demo
-    tag: "2.1.3-postgresql"
+    repository: postgres
+    tag: "16"
   productCatalog:
-    repository: ghcr.io/open-telemetry/demo
-    tag: "2.1.3-product-catalog"
+    repository: localhost/naked-otel-demo/product-catalog
+    tag: latest
+  productReviews:
+    repository: localhost/naked-otel-demo/product-reviews
+    tag: latest
   quote:
-    repository: ghcr.io/open-telemetry/demo
-    tag: "2.1.3-quote"
+    repository: localhost/naked-otel-demo/quote
+    tag: latest
   recommendation:
-    repository: ghcr.io/open-telemetry/demo
-    tag: "2.1.3-recommendation"
+    repository: localhost/naked-otel-demo/recommendation
+    tag: latest
   shipping:
-    repository: ghcr.io/open-telemetry/demo
-    tag: "2.1.3-shipping"
+    repository: localhost/naked-otel-demo/shipping
+    tag: latest
   valkeyCart:
     repository: valkey/valkey
     tag: "8.1.3-alpine"
   busybox:
     repository: busybox
-    tag: "latest"
+    tag: latest
