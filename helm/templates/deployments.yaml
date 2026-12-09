@@ -25,7 +25,7 @@ spec:
       containers:
         - name: accounting
           image: '{{ .Values.images.accounting.repository }}:{{ .Values.images.accounting.tag }}'
-          imagePullPolicy: {{ .Values.images.accounting.pullPolicy | default "Never" }}
+          imagePullPolicy: {{ .Values.images.accounting.pullPolicy | default "IfNotPresent" }}
           env:
             - name: KAFKA_ADDR
               value: kafka:9092
@@ -41,7 +41,7 @@ spec:
           - -c
           - until nc -z -v -w30 kafka 9092; do echo waiting for kafka; sleep 2; done;
           image: '{{ .Values.images.busybox.repository }}:{{ .Values.images.busybox.tag }}'
-          imagePullPolicy: {{ .Values.images.busybox.pullPolicy | default "Never" }}
+          imagePullPolicy: {{ .Values.images.busybox.pullPolicy | default "IfNotPresent" }}
           name: wait-for-kafka
       volumes:
 
@@ -74,7 +74,7 @@ spec:
       containers:
         - name: ad
           image: '{{ .Values.images.ad.repository }}:{{ .Values.images.ad.tag }}'
-          imagePullPolicy: {{ .Values.images.ad.pullPolicy | default "Never" }}
+          imagePullPolicy: {{ .Values.images.ad.pullPolicy | default "IfNotPresent" }}
           ports:
             - containerPort: 8080
               name: service
@@ -120,7 +120,7 @@ spec:
       containers:
         - name: cart
           image: '{{ .Values.images.cart.repository }}:{{ .Values.images.cart.tag }}'
-          imagePullPolicy: {{ .Values.images.cart.pullPolicy | default "Never" }}
+          imagePullPolicy: {{ .Values.images.cart.pullPolicy | default "IfNotPresent" }}
           ports:
             - containerPort: 8080
               name: service
@@ -146,7 +146,7 @@ spec:
           - until nc -z -v -w30 valkey-cart 6379; do echo waiting for valkey-cart; sleep 2;
             done;
           image: '{{ .Values.images.busybox.repository }}:{{ .Values.images.busybox.tag }}'
-          imagePullPolicy: {{ .Values.images.busybox.pullPolicy | default "Never" }}
+          imagePullPolicy: {{ .Values.images.busybox.pullPolicy | default "IfNotPresent" }}
           name: wait-for-valkey-cart
       volumes:
 
@@ -179,7 +179,7 @@ spec:
       containers:
         - name: checkout
           image: '{{ .Values.images.checkout.repository }}:{{ .Values.images.checkout.tag }}'
-          imagePullPolicy: {{ .Values.images.checkout.pullPolicy | default "Never" }}
+          imagePullPolicy: {{ .Values.images.checkout.pullPolicy | default "IfNotPresent" }}
           ports:
             - containerPort: 8080
               name: service
@@ -216,7 +216,7 @@ spec:
           - -c
           - until nc -z -v -w30 kafka 9092; do echo waiting for kafka; sleep 2; done;
           image: '{{ .Values.images.busybox.repository }}:{{ .Values.images.busybox.tag }}'
-          imagePullPolicy: {{ .Values.images.busybox.pullPolicy | default "Never" }}
+          imagePullPolicy: {{ .Values.images.busybox.pullPolicy | default "IfNotPresent" }}
           name: wait-for-kafka
       volumes:
 
@@ -249,7 +249,7 @@ spec:
       containers:
         - name: currency
           image: '{{ .Values.images.currency.repository }}:{{ .Values.images.currency.tag }}'
-          imagePullPolicy: {{ .Values.images.currency.pullPolicy | default "Never" }}
+          imagePullPolicy: {{ .Values.images.currency.pullPolicy | default "IfNotPresent" }}
           ports:
             - containerPort: 8080
               name: service
@@ -293,7 +293,7 @@ spec:
       containers:
         - name: email
           image: '{{ .Values.images.email.repository }}:{{ .Values.images.email.tag }}'
-          imagePullPolicy: {{ .Values.images.email.pullPolicy | default "Never" }}
+          imagePullPolicy: {{ .Values.images.email.pullPolicy | default "IfNotPresent" }}
           ports:
             - containerPort: 8080
               name: service
@@ -341,7 +341,7 @@ spec:
       containers:
         - name: flagd
           image: '{{ .Values.images.flagd.repository }}:{{ .Values.images.flagd.tag }}'
-          imagePullPolicy: {{ .Values.images.flagd.pullPolicy | default "Never" }}
+          imagePullPolicy: {{ .Values.images.flagd.pullPolicy | default "IfNotPresent" }}
           command:
             - /flagd-build
             - start
@@ -367,7 +367,7 @@ spec:
               mountPath: /etc/flagd
         - name: flagd-ui
           image: '{{ .Values.images.flagdUi.repository }}:{{ .Values.images.flagdUi.tag }}'
-          imagePullPolicy: {{ .Values.images.flagdUi.pullPolicy | default "Never" }}
+          imagePullPolicy: {{ .Values.images.flagdUi.pullPolicy | default "IfNotPresent" }}
           ports:
             - containerPort: 4000
               name: service
@@ -390,7 +390,7 @@ spec:
           - -c
           - cp /config-ro/demo.flagd.json /config-rw/demo.flagd.json && cat /config-rw/demo.flagd.json
           image: '{{ .Values.images.busybox.repository }}:{{ .Values.images.busybox.tag }}'
-          imagePullPolicy: {{ .Values.images.busybox.pullPolicy | default "Never" }}
+          imagePullPolicy: {{ .Values.images.busybox.pullPolicy | default "IfNotPresent" }}
           name: init-config
           volumeMounts:
           - mountPath: /config-ro
@@ -433,7 +433,7 @@ spec:
       containers:
         - name: fraud-detection
           image: '{{ .Values.images.fraudDetection.repository }}:{{ .Values.images.fraudDetection.tag }}'
-          imagePullPolicy: {{ .Values.images.fraudDetection.pullPolicy | default "Never" }}
+          imagePullPolicy: {{ .Values.images.fraudDetection.pullPolicy | default "IfNotPresent" }}
           env:
             - name: KAFKA_ADDR
               value: kafka:9092
@@ -451,7 +451,7 @@ spec:
           - -c
           - until nc -z -v -w30 kafka 9092; do echo waiting for kafka; sleep 2; done;
           image: '{{ .Values.images.busybox.repository }}:{{ .Values.images.busybox.tag }}'
-          imagePullPolicy: {{ .Values.images.busybox.pullPolicy | default "Never" }}
+          imagePullPolicy: {{ .Values.images.busybox.pullPolicy | default "IfNotPresent" }}
           name: wait-for-kafka
       volumes:
 
@@ -484,7 +484,7 @@ spec:
       containers:
         - name: frontend
           image: '{{ .Values.images.frontend.repository }}:{{ .Values.images.frontend.tag }}'
-          imagePullPolicy: {{ .Values.images.frontend.pullPolicy | default "Never" }}
+          imagePullPolicy: {{ .Values.images.frontend.pullPolicy | default "IfNotPresent" }}
           ports:
             - containerPort: 8080
               name: service
@@ -554,7 +554,7 @@ spec:
       containers:
         - name: frontend-proxy
           image: '{{ .Values.images.frontendProxy.repository }}:{{ .Values.images.frontendProxy.tag }}'
-          imagePullPolicy: {{ .Values.images.frontendProxy.pullPolicy | default "Never" }}
+          imagePullPolicy: {{ .Values.images.frontendProxy.pullPolicy | default "IfNotPresent" }}
           ports:
             - containerPort: 8080
               name: service
@@ -622,7 +622,7 @@ spec:
       containers:
         - name: image-provider
           image: '{{ .Values.images.imageProvider.repository }}:{{ .Values.images.imageProvider.tag }}'
-          imagePullPolicy: {{ .Values.images.imageProvider.pullPolicy | default "Never" }}
+          imagePullPolicy: {{ .Values.images.imageProvider.pullPolicy | default "IfNotPresent" }}
           ports:
             - containerPort: 8081
               name: service
@@ -664,7 +664,7 @@ spec:
       containers:
         - name: kafka
           image: '{{ .Values.images.kafka.repository }}:{{ .Values.images.kafka.tag }}'
-          imagePullPolicy: {{ .Values.images.kafka.pullPolicy | default "Never" }}
+          imagePullPolicy: {{ .Values.images.kafka.pullPolicy | default "IfNotPresent" }}
           ports:
             - containerPort: 9092
               name: plaintext
@@ -720,7 +720,7 @@ spec:
       containers:
         - name: load-generator
           image: '{{ .Values.images.loadGenerator.repository }}:{{ .Values.images.loadGenerator.tag }}'
-          imagePullPolicy: {{ .Values.images.loadGenerator.pullPolicy | default "Never" }}
+          imagePullPolicy: {{ .Values.images.loadGenerator.pullPolicy | default "IfNotPresent" }}
           ports:
             - containerPort: 8089
               name: service
@@ -784,7 +784,7 @@ spec:
       containers:
         - name: payment
           image: '{{ .Values.images.payment.repository }}:{{ .Values.images.payment.tag }}'
-          imagePullPolicy: {{ .Values.images.payment.pullPolicy | default "Never" }}
+          imagePullPolicy: {{ .Values.images.payment.pullPolicy | default "IfNotPresent" }}
           ports:
             - containerPort: 8080
               name: service
@@ -834,7 +834,7 @@ spec:
       containers:
         - name: postgresql
           image: '{{ .Values.images.postgresql.repository }}:{{ .Values.images.postgresql.tag }}'
-          imagePullPolicy: {{ .Values.images.postgresql.pullPolicy | default "Never" }}
+          imagePullPolicy: {{ .Values.images.postgresql.pullPolicy | default "IfNotPresent" }}
           ports:
             - containerPort: 5432
               name: service
@@ -880,7 +880,7 @@ spec:
       containers:
         - name: product-catalog
           image: '{{ .Values.images.productCatalog.repository }}:{{ .Values.images.productCatalog.tag }}'
-          imagePullPolicy: {{ .Values.images.productCatalog.pullPolicy | default "Never" }}
+          imagePullPolicy: {{ .Values.images.productCatalog.pullPolicy | default "IfNotPresent" }}
           ports:
             - containerPort: 8080
               name: service
@@ -937,7 +937,7 @@ spec:
       containers:
         - name: quote
           image: '{{ .Values.images.quote.repository }}:{{ .Values.images.quote.tag }}'
-          imagePullPolicy: {{ .Values.images.quote.pullPolicy | default "Never" }}
+          imagePullPolicy: {{ .Values.images.quote.pullPolicy | default "IfNotPresent" }}
           ports:
             - containerPort: 8080
               name: service
@@ -983,7 +983,7 @@ spec:
       containers:
         - name: recommendation
           image: '{{ .Values.images.recommendation.repository }}:{{ .Values.images.recommendation.tag }}'
-          imagePullPolicy: {{ .Values.images.recommendation.pullPolicy | default "Never" }}
+          imagePullPolicy: {{ .Values.images.recommendation.pullPolicy | default "IfNotPresent" }}
           ports:
             - containerPort: 8080
               name: service
@@ -1033,7 +1033,7 @@ spec:
       containers:
         - name: shipping
           image: '{{ .Values.images.shipping.repository }}:{{ .Values.images.shipping.tag }}'
-          imagePullPolicy: {{ .Values.images.shipping.pullPolicy | default "Never" }}
+          imagePullPolicy: {{ .Values.images.shipping.pullPolicy | default "IfNotPresent" }}
           ports:
             - containerPort: 8080
               name: service
@@ -1077,7 +1077,7 @@ spec:
       containers:
         - name: valkey-cart
           image: '{{ .Values.images.valkeyCart.repository }}:{{ .Values.images.valkeyCart.tag }}'
-          imagePullPolicy: {{ .Values.images.valkeyCart.pullPolicy | default "Never" }}
+          imagePullPolicy: {{ .Values.images.valkeyCart.pullPolicy | default "IfNotPresent" }}
           ports:
             - containerPort: 6379
               name: valkey-cart

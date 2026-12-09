@@ -24,35 +24,56 @@ PostgreSQL, and a feature flag service.
 
 ## Deployment
 
-Every app image is **built from this repo** (`localhost/naked-otel-demo/<service>`) and is never
-pulled from a registry, so no instrumented upstream image can slip in. Only four third-party
-images are pulled: flagd, postgres, valkey and busybox. Check the repo is still naked with:
+Every image comes from a **local registry on the host** (`localhost:5000`). App images are
+**built from this repo** and pushed there; they are never pulled from any public registry, so no
+instrumented upstream image can slip in. The four third-party images (flagd, postgres, valkey,
+busybox) are copied into the local registry once. Check the repo is still naked with:
 
 ```bash
 ./scripts/check-naked.sh
 ```
 
-### Build the images
+### 1. Local registry
 
 ```bash
-make build        # docker compose build; every service has pull_policy: build
+docker run -d --name local-registry --restart=always -p 127.0.0.1:5000:5000 \
+  -v /data/registry:/var/lib/registry registry:2
+# copy the third-party images in once
+for pair in ghcr.io/open-feature/flagd:v0.12.8=open-feature/flagd:v0.12.8 postgres:16=library/postgres:16 \
+            valkey/valkey:8.1.3-alpine=valkey/valkey:8.1.3-alpine busybox:1.37=library/busybox:1.37; do
+  src=${pair%%=*}; dst=localhost:5000/${pair#*=}
+  docker pull "$src" && docker tag "$src" "$dst" && docker push "$dst"
+done
 ```
 
-For K3s, import the built images into its containerd, e.g.
-`docker save $(docker images --format '{{.Repository}}:{{.Tag}}' | grep '^localhost/naked-otel-demo/') | sudo k3s ctr images import -`.
+### 2. Build and push the app images
 
-### Helm (K3s / Kubernetes)
+```bash
+make build                                  # every service has pull_policy: build
+docker compose --env-file .env --env-file .env.override push
+```
 
-App images use `imagePullPolicy: Never`, so a pod fails to start rather than pull an image.
+### 3a. Kubernetes (K3s) with Helm
+
+Make the cluster pull only from the local registry. For K3s:
+
+```yaml
+# /etc/rancher/k3s/registries.yaml
+mirrors:
+  "*":
+    endpoint: ["http://127.0.0.1:5000"]
+# /etc/rancher/k3s/config.yaml
+disable-default-registry-endpoint: true
+```
 
 ```bash
 helm install naked-demo ./helm/ --create-namespace --namespace otel-demo
 ```
 
-### Docker Compose
+### 3b. Docker Compose
 
 ```bash
-make build && make start
+make start
 ```
 
 ## Services

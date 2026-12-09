@@ -1,79 +1,79 @@
 namespace: otel-demo
 
+# Every image comes from the local registry (localhost:5000) on the cluster host. Run the
+# cluster so it can pull only from there (k3s: registries.yaml mirror "*" to the local
+# registry plus disable-default-registry-endpoint).
+
 images:
   accounting:
-    repository: localhost/naked-otel-demo/accounting
+    repository: localhost:5000/naked-otel-demo/accounting
     tag: latest
   ad:
-    repository: localhost/naked-otel-demo/ad
+    repository: localhost:5000/naked-otel-demo/ad
     tag: latest
   cart:
-    repository: localhost/naked-otel-demo/cart
+    repository: localhost:5000/naked-otel-demo/cart
     tag: latest
   checkout:
-    repository: localhost/naked-otel-demo/checkout
+    repository: localhost:5000/naked-otel-demo/checkout
     tag: latest
   currency:
-    repository: localhost/naked-otel-demo/currency
+    repository: localhost:5000/naked-otel-demo/currency
     tag: latest
   email:
-    repository: localhost/naked-otel-demo/email
+    repository: localhost:5000/naked-otel-demo/email
     tag: latest
   flagd:
-    repository: ghcr.io/open-feature/flagd
+    repository: localhost:5000/open-feature/flagd
     tag: "v0.12.8"
-    pullPolicy: IfNotPresent  # third-party image, not built here
   flagdUi:
-    repository: localhost/naked-otel-demo/flagd-ui
+    repository: localhost:5000/naked-otel-demo/flagd-ui
     tag: latest
   fraudDetection:
-    repository: localhost/naked-otel-demo/fraud-detection
+    repository: localhost:5000/naked-otel-demo/fraud-detection
     tag: latest
   frontend:
-    repository: localhost/naked-otel-demo/frontend
+    repository: localhost:5000/naked-otel-demo/frontend
     tag: latest
   frontendProxy:
-    repository: localhost/naked-otel-demo/frontend-proxy
+    repository: localhost:5000/naked-otel-demo/frontend-proxy
     tag: latest
   imageProvider:
-    repository: localhost/naked-otel-demo/image-provider
+    repository: localhost:5000/naked-otel-demo/image-provider
     tag: latest
   kafka:
-    repository: localhost/naked-otel-demo/kafka
+    repository: localhost:5000/naked-otel-demo/kafka
     tag: latest
   loadGenerator:
-    repository: localhost/naked-otel-demo/load-generator
+    repository: localhost:5000/naked-otel-demo/load-generator
     tag: latest
   llm:
-    repository: localhost/naked-otel-demo/llm
+    repository: localhost:5000/naked-otel-demo/llm
     tag: latest
   payment:
-    repository: localhost/naked-otel-demo/payment
+    repository: localhost:5000/naked-otel-demo/payment
     tag: latest
   postgresql:
-    repository: postgres
+    repository: localhost:5000/library/postgres
     tag: "16"
-    pullPolicy: IfNotPresent  # third-party image, not built here
   productCatalog:
-    repository: localhost/naked-otel-demo/product-catalog
+    repository: localhost:5000/naked-otel-demo/product-catalog
     tag: latest
   productReviews:
-    repository: localhost/naked-otel-demo/product-reviews
+    repository: localhost:5000/naked-otel-demo/product-reviews
     tag: latest
   quote:
-    repository: localhost/naked-otel-demo/quote
+    repository: localhost:5000/naked-otel-demo/quote
     tag: latest
   recommendation:
-    repository: localhost/naked-otel-demo/recommendation
+    repository: localhost:5000/naked-otel-demo/recommendation
     tag: latest
   shipping:
-    repository: localhost/naked-otel-demo/shipping
+    repository: localhost:5000/naked-otel-demo/shipping
     tag: latest
   valkeyCart:
-    repository: valkey/valkey
+    repository: localhost:5000/valkey/valkey
     tag: "8.1.3-alpine"
-    pullPolicy: IfNotPresent  # third-party image, not built here
   busybox:
-    repository: busybox
+    repository: localhost:5000/library/busybox
     tag: "1.37"
-    pullPolicy: IfNotPresent  # third-party image, not built here

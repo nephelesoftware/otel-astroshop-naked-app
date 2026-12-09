@@ -24,12 +24,12 @@ hits=$(grep -nEH 'OTEL_|OTLP|_EXPORTER_|jaeger|zipkin|otel-collector|otelcol' do
 [ -n "$hits" ] && report "exporter setting in compose/helm:"$'\n'"$hits"
 
 # 4. App images must be built here, never pulled.
-grep -q '^IMAGE_NAME=localhost/' .env || report ".env IMAGE_NAME is not a local name"
+for key in IMAGE_NAME FLAGD_IMAGE POSTGRES_IMAGE VALKEY_IMAGE; do grep -q "^$key=localhost:5000/" .env || report ".env $key is not in the local registry (localhost:5000)"; done
 built=$(grep -cE '^\s+build:' docker-compose.yml); nopull=$(grep -cE '^\s+pull_policy: build' docker-compose.yml)
 [ "$built" = "$nopull" ] || report "docker-compose: $built built services but only $nopull have pull_policy: build"
 grep -qE 'cache_from' docker-compose.yml && report "docker-compose: cache_from pulls build cache from a registry"
-hits=$(grep -nE 'repository:' helm/values.yaml | grep -vE 'localhost/naked-otel-demo/|ghcr.io/open-feature/flagd|repository: postgres$|repository: valkey/valkey$|repository: busybox$')
-[ -n "$hits" ] && report "helm: unexpected image source:"$'\n'"$hits"
+hits=$(grep -nE 'repository:' helm/values.yaml | grep -v 'repository: localhost:5000/')
+[ -n "$hits" ] && report "helm: image not from the local registry (localhost:5000):"$'\n'"$hits"
 
 [ $fail = 0 ] && echo "naked: OK"
 exit $fail
