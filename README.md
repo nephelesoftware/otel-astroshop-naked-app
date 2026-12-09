@@ -24,7 +24,26 @@ PostgreSQL, and a feature flag service.
 
 ## Deployment
 
+Every app image is **built from this repo** (`localhost/naked-otel-demo/<service>`) and is never
+pulled from a registry, so no instrumented upstream image can slip in. Only four third-party
+images are pulled: flagd, postgres, valkey and busybox. Check the repo is still naked with:
+
+```bash
+./scripts/check-naked.sh
+```
+
+### Build the images
+
+```bash
+make build        # docker compose build; every service has pull_policy: build
+```
+
+For K3s, import the built images into its containerd, e.g.
+`docker save $(docker images --format '{{.Repository}}:{{.Tag}}' | grep '^localhost/naked-otel-demo/') | sudo k3s ctr images import -`.
+
 ### Helm (K3s / Kubernetes)
+
+App images use `imagePullPolicy: Never`, so a pod fails to start rather than pull an image.
 
 ```bash
 helm install naked-demo ./helm/ --create-namespace --namespace otel-demo
@@ -33,7 +52,7 @@ helm install naked-demo ./helm/ --create-namespace --namespace otel-demo
 ### Docker Compose
 
 ```bash
-docker compose up -d
+make build && make start
 ```
 
 ## Services

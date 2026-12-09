@@ -22,6 +22,7 @@ images:
   flagd:
     repository: ghcr.io/open-feature/flagd
     tag: "v0.12.8"
+    pullPolicy: IfNotPresent  # third-party image, not built here
   flagdUi:
     repository: localhost/naked-otel-demo/flagd-ui
     tag: latest
@@ -52,6 +53,7 @@ images:
   postgresql:
     repository: postgres
     tag: "16"
+    pullPolicy: IfNotPresent  # third-party image, not built here
   productCatalog:
     repository: localhost/naked-otel-demo/product-catalog
     tag: latest
@@ -70,6 +72,8 @@ images:
   valkeyCart:
     repository: valkey/valkey
     tag: "8.1.3-alpine"
+    pullPolicy: IfNotPresent  # third-party image, not built here
   busybox:
     repository: busybox
-    tag: latest
+    tag: "1.37"
+    pullPolicy: IfNotPresent  # third-party image, not built here
