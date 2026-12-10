@@ -35,8 +35,10 @@ grep -qE 'cache_from' docker-compose.yml && report "docker-compose: cache_from p
 hits=$(grep -nE 'repository:' helm/values.yaml | grep -v 'repository: localhost:5000/')
 [ -n "$hits" ] && report "helm: image not from the local registry (localhost:5000):"$'\n'"$hits"
 
-# 5. The Helm chart's copy of the database setup must match the one compose uses.
-cmp -s src/postgresql/init.sql helm/files/init.sql || report "helm/files/init.sql differs from src/postgresql/init.sql"
+# 5. The Helm chart's copies of the database setup must match the one compose uses.
+for f in init.sql monitor-password.sh; do
+  cmp -s src/postgresql/$f helm/files/$f || report "helm/files/$f differs from src/postgresql/$f"
+done
 
 [ $fail = 0 ] && echo "naked: OK"
 exit $fail

@@ -847,6 +847,15 @@ spec:
               value: otel
             - name: POSTGRES_DB
               value: otel
+            # Password of the read-only monitoring login (see monitor-password.sh). Optional Secret,
+            # created at deploy time and never kept in the repo:
+            #   kubectl -n <namespace> create secret generic postgresql-monitor --from-literal=password=<password>
+            - name: POSTGRES_MONITOR_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-monitor
+                  key: password
+                  optional: true
           resources:
             limits:
               memory: 100Mi

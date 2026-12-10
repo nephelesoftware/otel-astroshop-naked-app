@@ -290,3 +290,5 @@ metadata:
 data:
   init.sql: |-
 {{ .Files.Get "files/init.sql" | indent 4 }}
+  monitor-password.sh: |-
+{{ .Files.Get "files/monitor-password.sh" | indent 4 }}
