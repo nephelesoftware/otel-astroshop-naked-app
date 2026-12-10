@@ -480,13 +480,23 @@ func (cs *checkout) sendToPostProcessor(ctx context.Context, result *pb.OrderRes
 
 	// The Vortiq SDK has no Kafka middleware: record the send as a producer span and put the
 	// trace context in the message headers, so the consumers' spans join this order's trace.
+	// The broker address (server.address / server.port) is what places the call on the broker.
+	attrs := []attribute.KeyValue{
+		attribute.String("messaging.system", "kafka"),
+		attribute.String("messaging.destination.name", kafka.Topic),
+		attribute.String("messaging.operation.type", "send"),
+	}
+	if host, port, err := net.SplitHostPort(cs.kafkaBrokerSvcAddr); err == nil {
+		attrs = append(attrs, attribute.String("server.address", host))
+		if p, err := strconv.Atoi(port); err == nil {
+			attrs = append(attrs, attribute.Int("server.port", p))
+		}
+	} else {
+		attrs = append(attrs, attribute.String("server.address", cs.kafkaBrokerSvcAddr))
+	}
 	ctx, span := otel.Tracer("checkout").Start(ctx, kafka.Topic+" publish",
 		trace.WithSpanKind(trace.SpanKindProducer),
-		trace.WithAttributes(
-			attribute.String("messaging.system", "kafka"),
-			attribute.String("messaging.destination.name", kafka.Topic),
-			attribute.String("messaging.operation.type", "send"),
-		))
+		trace.WithAttributes(attrs...))
 	defer span.End()
 	otel.GetTextMapPropagator().Inject(ctx, kafka.HeaderCarrier{Msg: &msg})
 
