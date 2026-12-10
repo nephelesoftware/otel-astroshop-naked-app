@@ -130,6 +130,10 @@ internal class Consumer : IDisposable
         catch (Exception ex)
         {
             _logger.LogError(ex, "Order parsing failed:");
+
+            // The context lives as long as the consumer: drop the rows of the order that failed,
+            // or every later SaveChanges retries them and fails too.
+            _dbContext?.ChangeTracker.Clear();
         }
     }
 
