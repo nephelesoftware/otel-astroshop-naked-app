@@ -160,3 +160,10 @@ VALUES
 -- password here: monitor-password.sh sets one from POSTGRES_MONITOR_PASSWORD, kept out of the repo.
 CREATE USER vortiq;
 GRANT pg_monitor TO vortiq;
+-- Schema USAGE only lets it look up table names for per-table statistics (sizes, scans); it still
+-- cannot read rows.
+GRANT USAGE ON SCHEMA accounting, catalog, reviews TO vortiq;
+
+-- Per-statement statistics (Top SQL). The server must load the library at start
+-- (shared_preload_libraries=pg_stat_statements, set in docker-compose and the Helm chart).
+CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
