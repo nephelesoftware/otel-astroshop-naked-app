@@ -382,3 +382,45 @@ spec:
       targetPort: 6379
   selector:
     opentelemetry.io/name: valkey-cart
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: llm
+  namespace: {{ include "naked-otel-demo.namespace" . }}
+  labels:
+    opentelemetry.io/name: llm
+    app.kubernetes.io/component: llm
+    app.kubernetes.io/name: llm
+    {{- include "naked-otel-demo.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8000
+      name: tcp-service
+      targetPort: 8000
+  selector:
+    opentelemetry.io/name: llm
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: product-reviews
+  namespace: {{ include "naked-otel-demo.namespace" . }}
+  labels:
+    opentelemetry.io/name: product-reviews
+    app.kubernetes.io/component: product-reviews
+    app.kubernetes.io/name: product-reviews
+    {{- include "naked-otel-demo.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8080
+      name: tcp-service
+      targetPort: 8080
+  selector:
+    opentelemetry.io/name: product-reviews

@@ -46,7 +46,10 @@ test/tracetesting/tracetesting-vars.yaml
 /src/fraud-detection/src/main/proto
 /src/payment/demo.proto
 /src/shipping/proto/
-/src/currency/proto
+/src/currency/proto/demo.proto
+# flagd-ui needs its release start scripts and front-end vendor plugins in the repo
+!/src/flagd-ui/rel/overlays/bin/
+!/src/flagd-ui/assets/vendor/
 /src/frontend/pb
 
 # Android

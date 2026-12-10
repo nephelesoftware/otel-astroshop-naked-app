@@ -12,7 +12,11 @@ deps=$(git ls-files 'src/**/package.json' 'src/**/package-lock.json' 'src/**/*.c
   'src/**/CMakeLists.txt' 'src/**/Gemfile' 'src/**/Gemfile.lock' 'src/**/composer.json' 'src/**/composer.lock' \
   'src/**/requirements*.txt' 'src/**/pyproject.toml' 'src/**/mix.exs' 'src/**/mix.lock')
 lib='@opentelemetry/|"opentelemetry|opentelemetry-(api|sdk|instrument|exporter|distro)|OpenTelemetry\.(Instrumentation|Exporter|AutoInstrumentation|Extensions)|io\.opentelemetry|go\.opentelemetry\.io/otel|^opentelemetry|opentelemetry_|dd-trace|ddtrace|newrelic|elastic-apm|elasticapm|@sentry/|sentry-sdk|signalfx|dynatrace|appdynamics'
-hits=$(grep -nEH "$lib" $deps 2>/dev/null | grep -v 'go\.sum')
+# An npm lock file names optional peers of its packages (Next.js declares @opentelemetry/api as one); only
+# a package actually installed ("node_modules/<name>") counts there.
+hits=$(grep -nEH "$lib" $(printf '%s\n' $deps | grep -v 'package-lock\.json$') 2>/dev/null | grep -v 'go\.sum')
+locks=$(printf '%s\n' $deps | grep 'package-lock\.json$')
+[ -n "$locks" ] && hits="$hits$(grep -nEH '"node_modules/(.*/)?(@opentelemetry/|opentelemetry|dd-trace|newrelic|elastic-apm|@sentry/|signalfx)' $locks)"
 [ -n "$hits" ] && report "telemetry library listed:"$'\n'"$hits"
 
 # 2. Agents or auto-instrumentation in Dockerfiles.
@@ -30,6 +34,9 @@ built=$(grep -cE '^\s+build:' docker-compose.yml); nopull=$(grep -cE '^\s+pull_p
 grep -qE 'cache_from' docker-compose.yml && report "docker-compose: cache_from pulls build cache from a registry"
 hits=$(grep -nE 'repository:' helm/values.yaml | grep -v 'repository: localhost:5000/')
 [ -n "$hits" ] && report "helm: image not from the local registry (localhost:5000):"$'\n'"$hits"
+
+# 5. The Helm chart's copy of the database setup must match the one compose uses.
+cmp -s src/postgresql/init.sql helm/files/init.sql || report "helm/files/init.sql differs from src/postgresql/init.sql"
 
 [ $fail = 0 ] && echo "naked: OK"
 exit $fail
