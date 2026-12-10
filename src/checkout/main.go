@@ -19,8 +19,15 @@ import (
 
 	"github.com/IBM/sarama"
 	"github.com/google/uuid"
+	vortiq "github.com/nephele/vortiq-go-sdk"
+	vortiqslog "github.com/nephele/vortiq-go-sdk/bridge/slog"
+	"github.com/nephele/vortiq-go-sdk/middleware"
 	flagd "github.com/open-feature/go-sdk-contrib/providers/flagd/pkg"
 	"github.com/open-feature/go-sdk/openfeature"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	otelcodes "go.opentelemetry.io/otel/codes"
+	"go.opentelemetry.io/otel/trace"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -63,8 +70,10 @@ func main() {
 	var port string
 	mustMapEnv(&port, "CHECKOUT_PORT")
 
+	// Vortiq tracing, metrics and logs; slog now sends its records to Vortiq too.
+	shutdown := vortiq.Init("checkout", vortiqslog.Bridge())
+	defer shutdown()
 	logger = slog.Default()
-	slog.SetDefault(logger)
 
 	provider, err := flagd.NewProvider()
 	if err != nil {
@@ -121,7 +130,7 @@ func main() {
 		logger.Error(err.Error())
 	}
 
-	var srv = grpc.NewServer()
+	var srv = grpc.NewServer(middleware.GRPCServer())
 	pb.RegisterCheckoutServiceServer(srv, svc)
 
 	healthcheck := health.NewServer()
@@ -276,10 +285,23 @@ func (cs *checkout) prepareOrderItemsAndShippingQuoteFromCart(ctx context.Contex
 	return out, nil
 }
 
+// httpClient traces outgoing HTTP calls and passes the trace on to the called service.
+var httpClient = &http.Client{Transport: middleware.HTTPTransport(http.DefaultTransport)}
+
+// postJSON posts body as JSON with the caller's context, so the call joins the caller's trace.
+func postJSON(ctx context.Context, url string, body []byte) (*http.Response, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(body))
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	return httpClient.Do(req)
+}
+
 func mustCreateClient(svcAddr string) *grpc.ClientConn {
-	c, err := grpc.NewClient(svcAddr,
+	c, err := grpc.NewClient(svcAddr, append([]grpc.DialOption{
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
-	)
+	}, middleware.GRPCClient()...)...)
 	if err != nil {
 		logger.Error(fmt.Sprintf("could not connect to %s service, err: %+v", svcAddr, err))
 	}
@@ -296,7 +318,7 @@ func (cs *checkout) quoteShipping(ctx context.Context, address *pb.Address, item
 		return nil, fmt.Errorf("failed to marshal ship order request: %+v", err)
 	}
 
-	resp, err := http.Post(cs.shippingSvcAddr+"/get-quote", "application/json", bytes.NewBuffer(quotePayload))
+	resp, err := postJSON(ctx, cs.shippingSvcAddr+"/get-quote", quotePayload)
 	if err != nil {
 		return nil, fmt.Errorf("failed POST to shipping service: %+v", err)
 	}
@@ -394,7 +416,7 @@ func (cs *checkout) sendOrderConfirmation(ctx context.Context, email string, ord
 		return fmt.Errorf("failed to marshal order to JSON: %+v", err)
 	}
 
-	resp, err := http.Post(cs.emailSvcAddr+"/send_order_confirmation", "application/json", bytes.NewBuffer(emailPayload))
+	resp, err := postJSON(ctx, cs.emailSvcAddr+"/send_order_confirmation", emailPayload)
 	if err != nil {
 		return fmt.Errorf("failed POST to email service: %+v", err)
 	}
@@ -416,7 +438,7 @@ func (cs *checkout) shipOrder(ctx context.Context, address *pb.Address, items []
 		return "", fmt.Errorf("failed to marshal ship order request: %+v", err)
 	}
 
-	resp, err := http.Post(cs.shippingSvcAddr+"/ship-order", "application/json", bytes.NewBuffer(shipPayload))
+	resp, err := postJSON(ctx, cs.shippingSvcAddr+"/ship-order", shipPayload)
 	if err != nil {
 		return "", fmt.Errorf("failed POST to shipping service: %+v", err)
 	}
@@ -456,6 +478,18 @@ func (cs *checkout) sendToPostProcessor(ctx context.Context, result *pb.OrderRes
 		Value: sarama.ByteEncoder(message),
 	}
 
+	// The Vortiq SDK has no Kafka middleware: record the send as a producer span and put the
+	// trace context in the message headers, so the consumers' spans join this order's trace.
+	ctx, span := otel.Tracer("checkout").Start(ctx, kafka.Topic+" publish",
+		trace.WithSpanKind(trace.SpanKindProducer),
+		trace.WithAttributes(
+			attribute.String("messaging.system", "kafka"),
+			attribute.String("messaging.destination.name", kafka.Topic),
+			attribute.String("messaging.operation.type", "send"),
+		))
+	defer span.End()
+	otel.GetTextMapPropagator().Inject(ctx, kafka.HeaderCarrier{Msg: &msg})
+
 	// Send message and handle response
 	startTime := time.Now()
 	select {
@@ -464,6 +498,8 @@ func (cs *checkout) sendToPostProcessor(ctx context.Context, result *pb.OrderRes
 		case successMsg := <-cs.KafkaProducerClient.Successes():
 			logger.Info(fmt.Sprintf("Successful to write message. offset: %v, duration: %v", successMsg.Offset, time.Since(startTime)))
 		case errMsg := <-cs.KafkaProducerClient.Errors():
+			span.RecordError(errMsg.Err)
+			span.SetStatus(otelcodes.Error, errMsg.Err.Error())
 			logger.Error(fmt.Sprintf("Failed to write message: %v", errMsg.Err))
 		case <-ctx.Done():
 			logger.Warn(fmt.Sprintf("Context canceled before success message received: %v", ctx.Err()))

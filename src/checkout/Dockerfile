@@ -2,7 +2,14 @@
 # SPDX-License-Identifier: Apache-2.0
 
 
-FROM golang:1.24-bookworm AS builder
+FROM golang:1.26-bookworm AS builder
+
+# The Vortiq Go SDK comes from the Vortiq agent release's offline bundle (vortiq-go-sdk-<version>.tar.gz),
+# given to the build as the extra context "vortiq-go-sdk":
+#   docker build --build-context vortiq-go-sdk=<unpacked bundle>/vortiq-go-sdk ...
+COPY --from=vortiq-go-sdk proxy/ /vortiq-go-sdk/proxy/
+ENV GOPROXY=file:///vortiq-go-sdk/proxy,https://proxy.golang.org \
+    GONOSUMDB=github.com/nephele
 
 WORKDIR /usr/src/app/
 

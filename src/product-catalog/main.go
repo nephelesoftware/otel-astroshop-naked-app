@@ -19,6 +19,9 @@ import (
 
 	_ "github.com/lib/pq"
 
+	vortiq "github.com/nephele/vortiq-go-sdk"
+	vortiqslog "github.com/nephele/vortiq-go-sdk/bridge/slog"
+	"github.com/nephele/vortiq-go-sdk/middleware"
 	flagd "github.com/open-feature/go-sdk-contrib/providers/flagd/pkg"
 	"github.com/open-feature/go-sdk/openfeature"
 	pb "github.com/opentelemetry/opentelemetry-demo/src/product-catalog/genproto/oteldemo"
@@ -50,7 +53,7 @@ func initDatabase() error {
 	}
 
 	var err error
-	db, err = sql.Open("postgres", connStr)
+	db, err = middleware.OpenSQL("postgres", connStr)
 	if err != nil {
 		return fmt.Errorf("failed to open database connection: %w", err)
 	}
@@ -65,6 +68,11 @@ func initDatabase() error {
 }
 
 func main() {
+	// Vortiq tracing, metrics and logs; slog now sends its records to Vortiq too.
+	shutdown := vortiq.Init("product-catalog", vortiqslog.Bridge())
+	defer shutdown()
+	logger = slog.Default()
+
 	// Initialize database connection
 	if err := initDatabase(); err != nil {
 		logger.Error(fmt.Sprintf("Error initializing database: %v", err))
@@ -100,7 +108,7 @@ func main() {
 		logger.Error(fmt.Sprintf("TCP Listen: %v", err))
 	}
 
-	srv := grpc.NewServer()
+	srv := grpc.NewServer(middleware.GRPCServer())
 
 	reflection.Register(srv)
 
