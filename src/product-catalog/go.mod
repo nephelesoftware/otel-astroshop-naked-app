@@ -4,8 +4,8 @@ go 1.26.0
 
 require (
 	github.com/lib/pq v1.10.9
-	github.com/nephele/vortiq-go-sdk v1.6.0
-	github.com/nephele/vortiq-go-sdk/bridge/slog v1.6.0
+	github.com/nephele/vortiq-go-sdk v1.6.2
+	github.com/nephele/vortiq-go-sdk/bridge/slog v1.6.2
 	github.com/open-feature/go-sdk v1.17.0
 	github.com/open-feature/go-sdk-contrib/providers/flagd v0.3.1
 	google.golang.org/grpc v1.83.2
